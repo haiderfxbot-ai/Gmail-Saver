@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Login - Gmail Saver</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', sans-serif;
+            overflow-x: hidden;
+            color: white;
+        }
+
+        .glass-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 400px;
+            margin: auto;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+        }
+
+        .input-group {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            padding: 0.5rem 1rem;
+            margin-bottom: 1rem;
+            transition: 0.3s;
+        }
+
+        .input-group:focus-within {
+            border-color: rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        input {
+            background: transparent;
+            border: none;
+            outline: none;
+            color: white;
+            width: 100%;
+            padding: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        input::placeholder { color: rgba(255, 255, 255, 0.6); }
+
+        .btn-primary {
+            background: white;
+            color: #764ba2;
+            font-weight: bold;
+            padding: 0.8rem;
+            border-radius: 12px;
+            width: 100%;
+            margin-top: 1rem;
+            transition: 0.3s;
+        }
+
+        .btn-primary:active { transform: scale(0.98); }
+
+        .btn-google {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.8rem;
+            border-radius: 12px;
+            width: 100%;
+            margin-top: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .footer-info {
+            padding: 1.5rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="flex-grow flex items-center justify-center p-4">
+        <div class="glass-container text-center">
+            <!-- App Logo -->
+            <img src="logo.png" alt="Logo" class="w-20 h-20 mx-auto mb-4 drop-shadow-lg" onerror="this.src='https://cdn-icons-png.flaticon.com/512/281/281769.png'">
+            <h1 class="text-2xl font-bold mb-1">Gmail Saver</h1>
+            <p class="text-white/60 text-sm mb-8">Login to your account</p>
+
+            <!-- Login Form -->
+            <form id="loginForm">
+                <div class="input-group">
+                    <i data-lucide="mail" class="w-5 h-5 text-white/60"></i>
+                    <input type="email" id="email" placeholder="Email Address" required>
+                </div>
+
+                <div class="input-group">
+                    <i data-lucide="lock" class="w-5 h-5 text-white/60"></i>
+                    <input type="password" id="password" placeholder="Password" required>
+                    <button type="button" onclick="togglePassword()">
+                        <i id="eyeIcon" data-lucide="eye" class="w-5 h-5 text-white/60"></i>
+                    </button>
+                </div>
+
+                <div class="text-right mb-4">
+                    <a href="forget-password.html" class="text-sm text-white/80 hover:underline">Forget Password?</a>
+                </div>
+
+                <button type="submit" class="btn-primary">LOG IN</button>
+                
+                <div class="my-4 text-white/40 text-xs">OR</div>
+
+                <button type="button" id="googleLogin" class="btn-google">
+                    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/wait.gif" class="w-5 h-5 hidden" id="googleLoader">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="currentColor" d="M21.35 11.1h-9.17v2.73h6.51c-.33 1.56-1.56 2.85-3.21 3.42v2.88h5.19c3.04-2.81 4.79-6.94 4.79-11.89c0-.81-.07-1.59-.11-2.14z"/><path fill="#34A853" d="M12.18 21.35c2.59 0 4.77-.85 6.35-2.32l-5.19-2.88c-.76.53-1.73.85-2.8.85c-2.46 0-4.55-1.66-5.29-3.89h-5.4v2.88c1.63 3.19 4.93 5.39 8.79 5.39z"/><path fill="#FBBC05" d="M6.89 13.11c-.19-.58-.3-1.2-.3-1.85s.11-1.27.3-1.85V6.53h-5.4c-.63 1.27-1 2.7-1 4.22s.37 2.95 1 4.22l5.4-2.86z"/><path fill="#EA4335" d="M12.18 6.53c1.41 0 2.67.49 3.66 1.44l2.73-2.73C16.94 3.65 14.77 2.8 12.18 2.8c-3.86 0-7.16 2.2-8.79 5.39l5.4 2.86c.74-2.23 2.83-3.89 5.29-3.89z"/></svg>
+                    Continue with Google
+                </button>
+            </form>
+
+            <p class="mt-6 text-sm">
+                Don't have an account? <a href="sign-up.html" class="font-bold underline">Sign Up</a>
+            </p>
+
+            <!-- Links -->
+            <div class="mt-4 flex justify-center gap-4 text-[10px] text-white/50">
+                <a href="policy.html" class="text-blue-300 hover:underline">Privacy Policy</a>
+                <span>•</span>
+                <a href="terms.html" class="hover:underline">Terms & Conditions</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mandatory Footer Info -->
+    <div class="footer-info">
+        <div class="flex flex-col items-center gap-1">
+            <p>Powered by <span class="text-white font-bold">HAIDER</span></p>
+            <p>03495031007</p>
+            <div class="flex items-center mt-2 bg-white/10 px-3 py-1 rounded-full border border-white/20">
+                <img src="by.png" alt="Haider" class="w-5 h-5 rounded-full mr-2" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135715.png'">
+                <span class="text-[10px] tracking-widest uppercase">Official Product</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module">
+        import { auth } from './firebase-config.js';
+        import { signInWithEmailAndPassword, GoogleAuthProvider, signInWithPopup } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Toggle Password Visibility
+        window.togglePassword = () => {
+            const pwd = document.getElementById('password');
+            const icon = document.getElementById('eyeIcon');
+            if (pwd.type === 'password') {
+                pwd.type = 'text';
+                icon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                pwd.type = 'password';
+                icon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        };
+
+        // Form Submission
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                window.location.href = 'dashboard.html';
+            } catch (error) {
+                alert("Login Failed: " + error.message);
+            }
+        });
+
+        // Google Login
+        document.getElementById('googleLogin').addEventListener('click', async () => {
+            const provider = new GoogleAuthProvider();
+            try {
+                await signInWithPopup(auth, provider);
+                window.location.href = 'dashboard.html';
+            } catch (error) {
+                alert("Google Login Failed: " + error.message);
+            }
+        });
+    </script>
+</body>
+</html>

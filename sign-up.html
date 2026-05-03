@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sign Up - Gmail Saver</title>
+    <!-- Tailwind CSS (Direct Link for Preview) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- EmailJS SDK -->
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <style>
+        body {
+            margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', sans-serif; color: white;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px; padding: 2.5rem 2rem; width: 92%; max-width: 400px; margin: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        .input-box {
+            background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px; display: flex; align-items: center; padding: 0.6rem 1rem; margin-bottom: 1.2rem;
+        }
+        input { background: transparent; border: none; outline: none; color: white; width: 100%; padding: 0.5rem; }
+        input::placeholder { color: rgba(255, 255, 255, 0.5); }
+        .btn-submit {
+            background: white; color: #764ba2; font-weight: bold; padding: 0.9rem;
+            border-radius: 12px; width: 100%; margin-top: 0.5rem; transition: 0.3s;
+        }
+        .btn-submit:disabled { opacity: 0.7; cursor: wait; }
+    </style>
+</head>
+<body>
+
+    <div class="flex-grow flex items-center justify-center p-4">
+        <div class="glass-card text-center">
+            <img src="logo.png" class="w-16 h-16 mx-auto mb-4" onerror="this.src='https://cdn-icons-png.flaticon.com/512/281/281769.png'">
+            <h1 class="text-2xl font-bold">Create Account</h1>
+            <p class="text-white/60 text-xs mt-1 mb-8">Join Gmail Saver Securely</p>
+
+            <form id="signupForm">
+                <div class="input-box">
+                    <i data-lucide="user" class="w-5 h-5 text-white/50"></i>
+                    <input type="text" id="username" placeholder="Full Name" required>
+                </div>
+                <div class="input-box">
+                    <i data-lucide="mail" class="w-5 h-5 text-white/50"></i>
+                    <input type="email" id="email" placeholder="Email Address" required>
+                </div>
+                <div class="input-box">
+                    <i data-lucide="lock" class="w-5 h-5 text-white/50"></i>
+                    <input type="password" id="password" placeholder="Create Password" required minlength="6">
+                </div>
+
+                <button type="submit" id="submitBtn" class="btn-submit">
+                    <span id="btnLabel">VERIFY ACCOUNT</span>
+                </button>
+            </form>
+
+            <p class="mt-8 text-sm opacity-80">
+                Already have an account? <a href="login.html" class="font-bold underline">Login</a>
+            </p>
+        </div>
+    </div>
+
+    <!-- Powered By -->
+    <div class="p-6 text-center text-[10px] text-white/40">
+        Powered by <span class="text-white font-bold">HAIDER</span> | 03495031007
+    </div>
+
+    <script type="module">
+        import { emailConfig } from './emailjs-config.js';
+
+        // Initialize Icons
+        lucide.createIcons();
+
+        // Initialize EmailJS with your NEW Public Key
+        emailjs.init(emailConfig.PUBLIC_KEY);
+
+        const form = document.getElementById('signupForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const btnLabel = document.getElementById('btnLabel');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            submitBtn.disabled = true;
+            btnLabel.innerText = "SENDING OTP...";
+
+            // Generate 6 Digit OTP
+            const otpCode = Math.floor(100000 + Math.random() * 900000).toString();
+
+            try {
+                // Sending OTP using your FIXED Service and Template ID
+                const response = await emailjs.send(
+                    emailConfig.SERVICE_ID, 
+                    emailConfig.TEMPLATE_ID, 
+                    {
+                        to_name: username,
+                        to_email: email,
+                        otp_code: otpCode
+                    }
+                );
+
+                console.log("SUCCESS!", response.status, response.text);
+
+                // Save data for OTP page
+                const userData = { username, email, password, otp: otpCode, type: 'signup' };
+                sessionStorage.setItem('pending_verification', JSON.stringify(userData));
+
+                // Success redirect
+                window.location.href = 'verify-otp.html';
+
+            } catch (error) {
+                console.error("EmailJS Error:", error);
+                
+                let msg = "Failed to send code. Please check internet.";
+                if(error.status === 400) msg = "Template ID Error: Verify 'template_p9xs7wo' is correct.";
+                
+                alert(msg + "\n" + (error.text || ""));
+                
+                submitBtn.disabled = false;
+                btnLabel.innerText = "VERIFY ACCOUNT";
+            }
+        });
+    </script>
+</body>
+</html>

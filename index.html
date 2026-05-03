@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Gmail Saver - Loading</title>
+    <!-- Tailwind CSS for modern styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Glassmorphism Background */
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+
+        /* Animated Background Blobs */
+        .blob {
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            filter: blur(50px);
+            z-index: -1;
+            animation: move 10s infinite alternate ease-in-out;
+        }
+
+        @keyframes move {
+            from { transform: translate(-50px, -50px); }
+            to { transform: translate(50px, 50px); }
+        }
+
+        /* Glass Card Container */
+        .splash-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 30px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            width: 85%;
+            max-width: 350px;
+            animation: fadeIn 1s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Logo Styling */
+        .logo-container {
+            width: 120px;
+            height: 120px;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+
+        .logo-img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.2));
+            animation: pulse 2s infinite ease-in-out;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        /* Modern Spinner */
+        .loader {
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(255,255,255,0.3);
+            border-top: 4px solid #ffffff;
+            border-radius: 50%;
+            margin: 20px auto;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .brand-name {
+            color: white;
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-top: 10px;
+        }
+
+        .footer-tag {
+            position: absolute;
+            bottom: 30px;
+            color: rgba(255,255,255,0.7);
+            font-size: 0.85rem;
+            text-align: center;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="blob"></div>
+    <div class="blob" style="bottom: 0; right: 0; animation-delay: -5s;"></div>
+
+    <div class="splash-card">
+        <div class="logo-container">
+            <!-- App Logo with fallback if logo.png doesn't exist -->
+            <img src="logo.png" alt="Gmail Saver" class="logo-img" onerror="this.src='https://cdn-icons-png.flaticon.com/512/281/281769.png'">
+        </div>
+        <h1 class="brand-name">Gmail Saver</h1>
+        <p class="text-white/60 text-sm mt-2">Secure Automation & Management</p>
+        <div class="loader"></div>
+    </div>
+
+    <div class="footer-tag">
+        <div class="flex flex-col items-center gap-1">
+            <span>Powered by <span class="font-bold text-white">HAIDER</span></span>
+            <span class="text-xs">03495031007</span>
+            <img src="by.png" alt="Haider" class="w-6 h-6 rounded-full mt-1 border border-white/30" onerror="this.style.display='none'">
+        </div>
+    </div>
+
+    <!-- Firebase Integration -->
+    <script type="module">
+        import { auth } from './firebase-config.js';
+        import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+        // Wait for 3 seconds to show splash animation, then check auth
+        window.onload = () => {
+            setTimeout(() => {
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        // User is signed in, go to dashboard
+                        window.location.href = "dashboard.html";
+                    } else {
+                        // User is not signed in, go to login
+                        window.location.href = "login.html";
+                    }
+                }, (error) => {
+                    console.error("Auth Error:", error);
+                    window.location.href = "login.html";
+                });
+            }, 3000);
+        };
+    </script>
+
+</body>
+</html>

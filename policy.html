@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Privacy Policy - Gmail Saver</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            margin: 0; min-height: 100vh; background: #ffffff;
+            font-family: 'Segoe UI', sans-serif; color: #333;
+        }
+        .policy-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 40px 20px; color: white; text-align: center;
+        }
+        .content-area {
+            padding: 30px 20px; max-width: 600px; margin: auto;
+        }
+        h2 { color: #764ba2; font-weight: bold; margin-top: 25px; margin-bottom: 10px; font-size: 18px; }
+        p { font-size: 14px; line-height: 1.6; color: #555; margin-bottom: 15px; }
+        .back-btn {
+            position: absolute; top: 20px; left: 20px; color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="policy-header">
+        <button onclick="history.back()" class="back-btn"><i data-lucide="arrow-left"></i></button>
+        <h1 class="text-2xl font-bold">Privacy Policy</h1>
+        <p class="text-white/70 text-sm mt-2">Last Updated: May 2026</p>
+    </div>
+
+    <div class="content-area">
+        <div class="bg-purple-50 p-4 rounded-xl mb-6 border-l-4 border-purple-600">
+            <p class="text-xs text-purple-800 font-semibold m-0">Your privacy is our top priority. We use industry-standard encryption to protect your Gmail details.</p>
+        </div>
+
+        <h2>1. Data Collection</h2>
+        <p>Gmail Saver collects the information you voluntarily provide, including Gmail addresses, passwords, recovery details, and screenshots. This data is stored securely in your private cloud vault.</p>
+
+        <h2>2. Data Security</h2>
+        <p>We use Firebase Realtime Database with restricted security rules. Your data is only accessible via your unique User ID (UID) and password. We do not share your private information with third parties.</p>
+
+        <h2>3. Image Storage</h2>
+        <p>Screenshots are converted into Base64 format and stored as text within your database. This ensures that your images remain private and are not hosted on public image servers.</p>
+
+        <h2>4. User Control</h2>
+        <p>You have full control over your data. You can add, edit, or permanently delete your stored accounts at any time through the application dashboard.</p>
+
+        <h2>5. Responsibilities</h2>
+        <p>While we provide a secure vault, it is your responsibility to keep your main Gmail Saver password and OTP codes private. Do not share your login credentials with anyone.</p>
+
+        <div class="mt-10 pt-10 border-t border-gray-100 text-center">
+            <p class="text-[10px] text-gray-400">For any queries regarding this policy, contact:</p>
+            <p class="text-xs font-bold text-gray-800">HAIDER | 03495031007</p>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

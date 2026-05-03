@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Verify Account - Gmail Saver</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <style>
+        body {
+            margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Segoe UI', sans-serif; color: white; overflow: hidden;
+        }
+        .glass-container {
+            background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 30px; padding: 2rem; width: 90%; max-width: 380px; margin: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3); text-align: center;
+        }
+        .otp-inputs { display: flex; justify-content: center; gap: 8px; margin: 20px 0; }
+        .otp-field {
+            width: 45px; height: 55px; background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.3); border-radius: 12px;
+            text-align: center; font-size: 1.5rem; font-weight: bold; color: white; outline: none;
+            transition: 0.3s;
+        }
+        .otp-field:focus { border-color: white; background: rgba(255, 255, 255, 0.25); transform: translateY(-3px); }
+        .timer-circle { color: #ffd700; font-weight: bold; font-size: 0.9rem; margin-top: 10px; }
+        .btn-verify {
+            background: white; color: #764ba2; font-weight: bold; padding: 0.85rem;
+            border-radius: 15px; width: 100%; margin-top: 1.5rem; transition: 0.3s;
+        }
+        .resend-link { font-size: 0.85rem; color: rgba(255,255,255,0.6); margin-top: 15px; cursor: pointer; }
+        .resend-link.active { color: white; text-decoration: underline; pointer-events: auto; }
+        .resend-link.disabled { pointer-events: none; opacity: 0.5; }
+    </style>
+</head>
+<body>
+
+    <div class="flex-grow flex items-center justify-center p-4">
+        <div class="glass-container">
+            <img src="logo.png" class="w-16 h-16 mx-auto mb-4" onerror="this.src='https://cdn-icons-png.flaticon.com/512/281/281769.png'">
+            <h1 class="text-xl font-bold">Verification</h1>
+            <p class="text-white/60 text-xs mt-1">We sent a 6-digit code to your email</p>
+
+            <div class="otp-inputs" id="otpGroup">
+                <!-- First 3 inputs -->
+                <input type="number" class="otp-field" maxlength="1" oninput="moveNext(this, 1)">
+                <input type="number" class="otp-field" maxlength="1" oninput="moveNext(this, 2)">
+                <input type="number" class="otp-field" maxlength="1" oninput="moveNext(this, 3)">
+                <div class="w-2"></div> <!-- Spacer -->
+                <!-- Next 3 inputs -->
+                <input type="number" class="otp-field" maxlength="1" oninput="moveNext(this, 4)">
+                <input type="number" class="otp-field" maxlength="1" oninput="moveNext(this, 5)">
+                <input type="number" class="otp-field" maxlength="1" oninput="moveNext(this, 6)">
+            </div>
+
+            <div class="timer-circle" id="timerDisplay">⏱️ 00:60</div>
+
+            <button onclick="verifyOTP()" class="btn-verify" id="verifyBtn">VERIFY & PROCEED</button>
+
+            <div id="resendBtn" class="resend-link disabled" onclick="resendCode()">Didn't receive? Resend Code</div>
+        </div>
+    </div>
+
+    <div class="p-4 text-center text-[11px] text-white/50">
+        Powered by <span class="text-white font-bold">HAIDER</span> | 03495031007
+    </div>
+
+    <script type="module">
+        import { auth, db } from './firebase-config.js';
+        import { createUserWithEmailAndPassword, updateProfile } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { ref, set } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+        import { emailConfig } from './emailjs-config.js';
+
+        let timer = 60;
+        let timerInterval;
+        const tempUser = JSON.parse(sessionStorage.getItem('pending_verification'));
+
+        if (!tempUser) window.location.href = 'sign-up.html';
+
+        window.moveNext = (el, index) => {
+            if (el.value.length === 1 && index < 6) {
+                document.querySelectorAll('.otp-field')[index].focus();
+            }
+        };
+
+        const startTimer = () => {
+            clearInterval(timerInterval);
+            timer = 60;
+            timerInterval = setInterval(() => {
+                timer--;
+                document.getElementById('timerDisplay').innerText = `⏱️ 00:${timer < 10 ? '0' + timer : timer}`;
+                if (timer <= 0) {
+                    clearInterval(timerInterval);
+                    const resend = document.getElementById('resendBtn');
+                    resend.classList.remove('disabled');
+                    resend.classList.add('active');
+                }
+            }, 1000);
+        };
+
+        window.verifyOTP = async () => {
+            const inputs = document.querySelectorAll('.otp-field');
+            let enteredOtp = "";
+            inputs.forEach(i => enteredOtp += i.value);
+
+            if (enteredOtp === tempUser.otp) {
+                const btn = document.getElementById('verifyBtn');
+                btn.disabled = true;
+                btn.innerText = "CREATING ACCOUNT...";
+
+                try {
+                    // 1. Create Auth User
+                    const userCredential = await createUserWithEmailAndPassword(auth, tempUser.email, tempUser.password);
+                    const user = userCredential.user;
+
+                    // 2. Set Display Name
+                    await updateProfile(user, { displayName: tempUser.username });
+
+                    // 3. Save to Real-time Database
+                    await set(ref(db, `users/${user.uid}/profile`), {
+                        username: tempUser.username,
+                        email: tempUser.email,
+                        createdAt: new Date().toISOString()
+                    });
+
+                    sessionStorage.removeItem('pending_verification');
+                    window.location.href = 'dashboard.html';
+                } catch (error) {
+                    alert("Error: " + error.message);
+                    btn.disabled = false;
+                    btn.innerText = "VERIFY & PROCEED";
+                }
+            } else {
+                alert("Invalid OTP Code. Please try again.");
+            }
+        };
+
+        window.resendCode = async () => {
+            const newOtp = Math.floor(100000 + Math.random() * 900000).toString();
+            tempUser.otp = newOtp;
+            sessionStorage.setItem('pending_verification', JSON.stringify(tempUser));
+            
+            try {
+                await emailjs.send(emailConfig.SERVICE_ID, emailConfig.TEMPLATE_ID, {
+                    to_name: tempUser.username,
+                    to_email: tempUser.email,
+                    otp_code: newOtp
+                }, emailConfig.PUBLIC_KEY);
+                
+                startTimer();
+                const resend = document.getElementById('resendBtn');
+                resend.classList.add('disabled');
+                resend.classList.remove('active');
+                alert("New OTP sent!");
+            } catch (e) {
+                alert("Failed to resend. Try later.");
+            }
+        };
+
+        window.onload = startTimer;
+    </script>
+</body>
+</html>

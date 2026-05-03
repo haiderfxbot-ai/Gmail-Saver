@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Terms of Service - Gmail Saver</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            margin: 0; min-height: 100vh; background: #ffffff;
+            font-family: 'Segoe UI', sans-serif; color: #333;
+        }
+        .terms-header {
+            background: linear-gradient(135deg, #434343 0%, #000000 100%);
+            padding: 40px 20px; color: white; text-align: center;
+        }
+        .content-area {
+            padding: 30px 20px; max-width: 600px; margin: auto;
+        }
+        h2 { color: #333; font-weight: bold; margin-top: 25px; margin-bottom: 10px; font-size: 17px; display: flex; align-items: center; gap: 8px; }
+        p { font-size: 14px; line-height: 1.6; color: #666; margin-bottom: 15px; }
+        .back-btn { position: absolute; top: 20px; left: 20px; color: white; }
+        .footer-note { border-top: 1px solid #eee; margin-top: 40px; padding-top: 20px; text-align: center; }
+    </style>
+</head>
+<body>
+
+    <div class="terms-header">
+        <button onclick="history.back()" class="back-btn"><i data-lucide="arrow-left"></i></button>
+        <h1 class="text-2xl font-bold">Terms of Service</h1>
+        <p class="text-white/60 text-sm mt-2">Agreement for Gmail Saver Users</p>
+    </div>
+
+    <div class="content-area">
+        <p class="text-sm italic text-gray-400 mb-8">By using Gmail Saver, you agree to comply with and be bound by the following terms and conditions.</p>
+
+        <h2><i data-lucide="shield-check" class="w-5 h-5 text-gray-800"></i> 1. Acceptance of Terms</h2>
+        <p>By creating an account on Gmail Saver, you confirm that you are at least 13 years old and that you accept these terms in full. If you do not agree, please stop using the application immediately.</p>
+
+        <h2><i data-lucide="user-x" class="w-5 h-5 text-gray-800"></i> 2. User Responsibility</h2>
+        <p>You are solely responsible for maintaining the confidentiality of your account credentials (Email and Password). Any activity occurring under your account is your responsibility.</p>
+
+        <h2><i data-lucide="alert-triangle" class="w-5 h-5 text-gray-800"></i> 3. No Misuse</h2>
+        <p>This app is designed for personal backup of Gmail account information. You must not use this service for any illegal activities, including storing stolen credentials or unauthorized data access.</p>
+
+        <h2><i data-lucide="database" class="w-5 h-5 text-gray-800"></i> 4. Data Loss</h2>
+        <p>While we use Firebase for secure cloud storage, we recommend keeping an offline copy of extremely critical data. Gmail Saver is not liable for any data loss resulting from server failures or forgotten master passwords.</p>
+
+        <h2><i data-lucide="refresh-ccw" class="w-5 h-5 text-gray-800"></i> 5. Modifications</h2>
+        <p>We reserve the right to modify these terms at any time. Your continued use of the app after changes indicates your acceptance of the new terms.</p>
+
+        <h2><i data-lucide="phone" class="w-5 h-5 text-gray-800"></i> 6. Termination</h2>
+        <p>We reserve the right to terminate or suspend access to our service immediately, without prior notice, if you breach the Terms of Service.</p>
+
+        <div class="footer-note">
+            <p class="text-[10px] text-gray-400 uppercase tracking-widest">Official Document</p>
+            <p class="text-xs font-bold text-gray-800 mt-1">Managed by HAIDER | 03495031007</p>
+            <div class="mt-4 flex justify-center opacity-30">
+                <img src="logo.png" class="w-10 h-10 grayscale" onerror="this.style.display='none'">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

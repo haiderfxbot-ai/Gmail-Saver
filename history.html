@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>History - Gmail Saver</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            margin: 0; min-height: 100vh; background: #f8f9fa;
+            font-family: 'Segoe UI', sans-serif; padding-bottom: 90px;
+        }
+        .header {
+            background: white; padding: 20px; border-bottom: 1px solid #eee;
+            position: sticky; top: 0; z-index: 50;
+        }
+        .timeline-container { padding: 20px; }
+        .timeline-item {
+            position: relative; padding-left: 30px; margin-bottom: 25px;
+            border-left: 2px solid #e2e8f0;
+        }
+        .timeline-item::before {
+            content: ''; position: absolute; left: -7px; top: 0;
+            width: 12px; height: 12px; border-radius: 50%;
+            background: #764ba2; border: 2px solid white;
+        }
+        .history-card {
+            background: white; border-radius: 16px; padding: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03); border: 1px solid #f0f0f0;
+        }
+        .bottom-nav {
+            position: fixed; bottom: 0; width: 100%; background: white;
+            display: flex; justify-content: space-around; padding: 12px 0 25px;
+            border-top: 1px solid #eee; z-index: 100;
+        }
+        .nav-link { display: flex; flex-direction: column; align-items: center; color: #999; font-size: 10px; gap: 4px; }
+        .nav-link.active { color: #764ba2; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <h1 class="text-xl font-bold text-gray-800">Activity History</h1>
+    </header>
+
+    <main class="timeline-container" id="historyList">
+        <!-- History Items Load Here -->
+        <div class="text-center py-20 text-gray-400">
+            <p>Loading timeline...</p>
+        </div>
+    </main>
+
+    <!-- Bottom Nav -->
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-link">
+            <i data-lucide="home" class="w-6 h-6"></i>
+            <span>Home</span>
+        </a>
+        <a href="view.html" class="nav-link">
+            <i data-lucide="layout-grid" class="w-6 h-6"></i>
+            <span>View</span>
+        </a>
+        <a href="history.html" class="nav-link active">
+            <i data-lucide="history" class="w-6 h-6"></i>
+            <span>History</span>
+        </a>
+        <a href="profile.html" class="nav-link">
+            <i data-lucide="user" class="w-6 h-6"></i>
+            <span>Profile</span>
+        </a>
+    </nav>
+
+    <script type="module">
+        import { auth, db } from './firebase-config.js';
+        import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { ref, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+        lucide.createIcons();
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                const accountsRef = ref(db, `users/${user.uid}/accounts`);
+                onValue(accountsRef, (snapshot) => {
+                    const container = document.getElementById('historyList');
+                    container.innerHTML = "";
+                    
+                    if (snapshot.exists()) {
+                        const data = snapshot.val();
+                        // Convert to array and sort by timestamp (newest first)
+                        const items = Object.keys(data).map(id => ({
+                            id, ...data[id]
+                        })).sort((a, b) => b.timestamp - a.timestamp);
+
+                        items.forEach(item => {
+                            const date = new Date(item.timestamp).toLocaleDateString('en-GB', {
+                                day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+                            });
+
+                            const div = document.createElement('div');
+                            div.className = "timeline-item";
+                            div.innerHTML = `
+                                <p class="text-[10px] font-bold text-gray-400 mb-2 uppercase">${date}</p>
+                                <div class="history-card" onclick="window.location.href='view-detail.html?id=${item.id}'">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 bg-purple-50 rounded-full flex items-center justify-center text-purple-600 font-bold">
+                                            ${item.firstName.charAt(0)}
+                                        </div>
+                                        <div>
+                                            <h3 class="text-sm font-bold text-gray-800">${item.firstName} ${item.lastName}</h3>
+                                            <p class="text-[10px] text-gray-500">Account successfully backed up</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            `;
+                            container.appendChild(div);
+                        });
+                    } else {
+                        container.innerHTML = "<div class='text-center mt-10 text-gray-400'>No history available.</div>";
+                    }
+                });
+            } else {
+                window.location.href = 'login.html';
+            }
+        });
+    </script>
+</body>
+</html>

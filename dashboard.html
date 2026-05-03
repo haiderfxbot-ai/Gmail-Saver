@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Dashboard - Gmail Saver</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            margin: 0; min-height: 100vh; display: flex; flex-direction: column;
+            background: #f0f2f5; font-family: 'Segoe UI', sans-serif; color: #1a1a1a;
+            padding-bottom: 80px; /* Space for bottom nav */
+        }
+        
+        /* Glass Header */
+        .app-header {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            position: sticky; top: 0; z-index: 50;
+            padding: 12px 20px;
+            display: flex; align-items: center; justify-content: space-between;
+        }
+
+        /* Search Bar Glass Style */
+        .search-container {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            display: flex; align-items: center;
+            padding: 8px 16px; margin: 15px 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        }
+
+        /* Floating Plus Button */
+        .fab {
+            position: fixed; bottom: 100px; right: 20px;
+            width: 60px; height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%; display: flex; align-items: center; justify-content: center;
+            color: white; box-shadow: 0 8px 25px rgba(118, 75, 162, 0.4);
+            z-index: 40; transition: 0.3s;
+        }
+        .fab:active { transform: scale(0.9); }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed; bottom: 0; width: 100%;
+            background: white; border-top: 1px solid #eee;
+            display: flex; justify-content: space-around;
+            padding: 10px 0 25px; z-index: 50;
+        }
+        .nav-item {
+            display: flex; flex-direction: column; align-items: center;
+            font-size: 10px; color: #888; gap: 4px;
+        }
+        .nav-item.active { color: #764ba2; font-weight: bold; }
+
+        /* Card Style */
+        .account-card {
+            background: white; border-radius: 16px;
+            padding: 15px; margin: 0 20px 15px;
+            display: flex; align-items: center; gap: 15px;
+            border: 1px solid #f0f0f0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.02);
+            transition: 0.2s;
+        }
+        .account-card:active { background: #f9f9f9; }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <header class="app-header">
+        <div class="flex items-center gap-3">
+            <img src="logo.png" class="w-8 h-8" onerror="this.src='https://cdn-icons-png.flaticon.com/512/281/281769.png'">
+            <span class="font-bold text-lg text-[#764ba2]">Gmail Saver</span>
+        </div>
+        <button onclick="window.location.href='profile.html'">
+            <div class="w-8 h-8 rounded-full bg-gray-200 border border-gray-300 overflow-hidden" id="userAvatar">
+                <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png" class="w-full h-full object-cover">
+            </div>
+        </button>
+    </header>
+
+    <!-- Search Bar -->
+    <div class="search-container">
+        <i data-lucide="search" class="w-5 h-5 text-gray-400"></i>
+        <input type="text" id="searchInput" placeholder="Search saved accounts..." class="w-full bg-transparent border-none outline-none px-3 text-sm">
+    </div>
+
+    <!-- Main Content -->
+    <main id="accountsList" class="flex-grow">
+        <div class="p-10 text-center text-gray-400" id="loadingState">
+            <div class="animate-spin mb-4 flex justify-center">
+                <i data-lucide="loader-2" class="w-8 h-8"></i>
+            </div>
+            <p>Loading your vault...</p>
+        </div>
+    </main>
+
+    <!-- Floating Action Button -->
+    <a href="add.html" class="fab">
+        <i data-lucide="plus" class="w-8 h-8"></i>
+    </a>
+
+    <!-- Footer Info (Every Page) -->
+    <div class="text-center py-4 opacity-40 text-[10px]">
+        Powered by HAIDER | 03495031007
+        <br>
+        <img src="by.png" class="w-4 h-4 mx-auto mt-1 rounded-full opacity-50" onerror="this.style.display='none'">
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-item active">
+            <i data-lucide="home" class="w-6 h-6"></i>
+            <span>Home</span>
+        </a>
+        <a href="view.html" class="nav-item">
+            <i data-lucide="layout-grid" class="w-6 h-6"></i>
+            <span>View</span>
+        </a>
+        <a href="history.html" class="nav-item">
+            <i data-lucide="history" class="w-6 h-6"></i>
+            <span>History</span>
+        </a>
+        <a href="profile.html" class="nav-item">
+            <i data-lucide="user" class="w-6 h-6"></i>
+            <span>Profile</span>
+        </a>
+    </nav>
+
+    <script type="module">
+        import { auth, db } from './firebase-config.js';
+        import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { ref, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+        lucide.createIcons();
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                loadData(user.uid);
+            } else {
+                window.location.href = 'login.html';
+            }
+        });
+
+        function loadData(uid) {
+            const accountsRef = ref(db, `users/${uid}/accounts`);
+            onValue(accountsRef, (snapshot) => {
+                const list = document.getElementById('accountsList');
+                const loading = document.getElementById('loadingState');
+                list.innerHTML = ""; // Clear existing
+                
+                if (snapshot.exists()) {
+                    const data = snapshot.val();
+                    Object.keys(data).forEach(id => {
+                        const acc = data[id];
+                        const card = document.createElement('div');
+                        card.className = "account-card";
+                        card.onclick = () => window.location.href = `view-detail.html?id=${id}`;
+                        card.innerHTML = `
+                            <div class="w-12 h-12 rounded-xl bg-purple-100 flex items-center justify-center text-purple-600 font-bold">
+                                ${acc.firstName.charAt(0).toUpperCase()}
+                            </div>
+                            <div class="flex-grow">
+                                <h3 class="font-semibold text-gray-800">${acc.firstName} ${acc.lastName}</h3>
+                                <p class="text-xs text-gray-500">${acc.email}</p>
+                            </div>
+                            <i data-lucide="chevron-right" class="w-5 h-5 text-gray-300"></i>
+                        `;
+                        list.appendChild(card);
+                    });
+                    lucide.createIcons();
+                } else {
+                    list.innerHTML = `
+                        <div class="mt-20 text-center px-10">
+                            <i data-lucide="shield-off" class="w-12 h-12 mx-auto text-gray-300 mb-4"></i>
+                            <p class="text-gray-400">Vault is empty.<br>Tap + to save your first account.</p>
+                        </div>
+                    `;
+                    lucide.createIcons();
+                }
+            });
+        }
+
+        // Search Functionality
+        document.getElementById('searchInput').addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const cards = document.querySelectorAll('.account-card');
+            cards.forEach(card => {
+                const text = card.innerText.toLowerCase();
+                card.style.display = text.includes(term) ? 'flex' : 'none';
+            });
+        });
+    </script>
+</body>
+</html>

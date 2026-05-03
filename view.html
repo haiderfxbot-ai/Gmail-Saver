@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>All Accounts Grid - Gmail Saver</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            margin: 0; min-height: 100vh; background: #f0f2f5;
+            font-family: 'Segoe UI', sans-serif; padding-bottom: 90px;
+        }
+        .header {
+            background: white; padding: 20px; border-bottom: 1px solid #eee;
+            position: sticky; top: 0; z-index: 50; display: flex; align-items: center; justify-content: space-between;
+        }
+        .grid-container {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 15px;
+        }
+        .grid-card {
+            background: white; border-radius: 16px; padding: 15px;
+            display: flex; flex-direction: column; align-items: center; text-align: center;
+            border: 1px solid #f0f0f0; transition: 0.2s;
+        }
+        .grid-card:active { transform: scale(0.96); background: #f9f9f9; }
+        
+        .avatar {
+            width: 50px; height: 50px; border-radius: 12px; background: #f3f0ff;
+            display: flex; align-items: center; justify-content: center;
+            color: #764ba2; font-weight: bold; font-size: 20px; margin-bottom: 10px;
+        }
+
+        .bottom-nav {
+            position: fixed; bottom: 0; width: 100%; background: white;
+            display: flex; justify-content: space-around; padding: 12px 0 25px;
+            border-top: 1px solid #eee; z-index: 100;
+        }
+        .nav-link { display: flex; flex-direction: column; align-items: center; color: #999; font-size: 10px; gap: 4px; }
+        .nav-link.active { color: #764ba2; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <h1 class="text-xl font-bold text-gray-800">Grid View</h1>
+        <button onclick="location.reload()" class="p-2 bg-gray-50 rounded-full">
+            <i data-lucide="refresh-cw" class="w-5 h-5 text-gray-500"></i>
+        </button>
+    </header>
+
+    <main id="gridView" class="grid-container">
+        <!-- Grid Items Load Here -->
+        <div class="col-span-2 text-center py-20 text-gray-400">
+            <p>Loading accounts...</p>
+        </div>
+    </main>
+
+    <!-- Bottom Nav -->
+    <nav class="bottom-nav">
+        <a href="dashboard.html" class="nav-link">
+            <i data-lucide="home" class="w-6 h-6"></i>
+            <span>Home</span>
+        </a>
+        <a href="view.html" class="nav-link active">
+            <i data-lucide="layout-grid" class="w-6 h-6"></i>
+            <span>View</span>
+        </a>
+        <a href="history.html" class="nav-link">
+            <i data-lucide="history" class="w-6 h-6"></i>
+            <span>History</span>
+        </a>
+        <a href="profile.html" class="nav-link">
+            <i data-lucide="user" class="w-6 h-6"></i>
+            <span>Profile</span>
+        </a>
+    </nav>
+
+    <script type="module">
+        import { auth, db } from './firebase-config.js';
+        import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { ref, onValue } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+
+        lucide.createIcons();
+
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                const accountsRef = ref(db, `users/${user.uid}/accounts`);
+                onValue(accountsRef, (snapshot) => {
+                    const grid = document.getElementById('gridView');
+                    grid.innerHTML = "";
+                    if (snapshot.exists()) {
+                        const data = snapshot.val();
+                        Object.keys(data).forEach(id => {
+                            const acc = data[id];
+                            const item = document.createElement('div');
+                            item.className = "grid-card";
+                            item.onclick = () => window.location.href = `view-detail.html?id=${id}`;
+                            item.innerHTML = `
+                                <div class="avatar">${acc.firstName.charAt(0).toUpperCase()}</div>
+                                <h3 class="text-sm font-bold text-gray-800 truncate w-full">${acc.firstName} ${acc.lastName}</h3>
+                                <p class="text-[10px] text-gray-400 truncate w-full">${acc.email}</p>
+                            `;
+                            grid.appendChild(item);
+                        });
+                    } else {
+                        grid.innerHTML = "<div class='col-span-2 text-center mt-10 text-gray-400'>No data found.</div>";
+                    }
+                });
+            } else {
+                window.location.href = 'login.html';
+            }
+        });
+    </script>
+</body>
+</html>
